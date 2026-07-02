@@ -1,0 +1,53 @@
+# ChainDelta Fuzzer Configuration Template
+
+# Fuzzer-wide settings
+[fuzzer]
+# Directory containing initial seed inputs for the fuzzer.
+corpus_dir = "/home/yemx6/ChainDelta/corpus"
+# Directory where the fuzzer will save its findings (crashes, hangs, etc.).
+output_dir = "/home/yemx6/ChainDelta/results"
+# Timeout for each fuzz case in milliseconds.
+timeout_ms = 5000
+# Directory to store logs from the target clients.
+log_dir = "/home/yemx6/ChainDelta/results/logs"
+
+# --- Target 1 Configuration ---
+[target1]
+# Path to the first instrumented executable.
+exec_path = "/home/yemx6/ChainDelta/instrumented_target_binaries/binary_before"
+# RPC address and port for the first target.
+rpc_addr = "127.0.0.1:48545"
+# Command-line arguments for the first target.
+exec_args = [
+    "--datadir", "/home/yemx6/ChainDelta/results/logs/datadir_before",
+    "--networkid", "1337",
+    "--port", "40303",
+    "--authrpc.port", "48561",
+    "--http",
+    "--http.port", "48545",
+    "--http.api", "eth,net,web3,debug,admin",
+    "--nousb",
+    "--mine",
+    "--miner.etherbase", "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "--unlock", "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "--password", "/home/yemx6/ChainDelta/results/logs/password.txt",
+    "--allow-insecure-unlock"
+]
+
+# --- Target 2 Configuration ---
+[target2]
+# Path to the second instrumented executable.
+exec_path = "/home/yemx6/ChainDelta/instrumented_target_binaries/binary_after"
+# RPC address and port for the second target.
+rpc_addr = "127.0.0.1:48546"
+# Command-line arguments for the second target.
+exec_args = [
+    "--datadir", "/home/yemx6/ChainDelta/results/logs/datadir_after",
+    "--networkid", "1337",
+    "--port", "40304",
+    "--authrpc.port", "48562",
+    "--http",
+    "--http.port", "48546",
+    "--http.api", "eth,net,web3,debug,admin",
+    "--nousb"
+]

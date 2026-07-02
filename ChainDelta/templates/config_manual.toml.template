@@ -1,0 +1,47 @@
+# Manual mode configuration example
+mode = "manual"
+
+[target1]
+exec_path = "./instrumented_target_binaries/binary_before"
+rpc_addr = "127.0.0.1:48545"
+exec_args = [
+    "--datadir", "./data1",
+    "--networkid", "1337",
+    "--http",
+    "--http.port", "48545",
+    "--http.addr", "0.0.0.0",
+    "--http.api", "eth,net,web3,admin,personal,miner,txpool,debug",
+    "--mine",
+    "--miner.etherbase", "0x123463a4b065722e99115d6c222f267d9cabb524"
+]
+
+[target2]
+exec_path = "./instrumented_target_binaries/binary_after"
+rpc_addr = "127.0.0.1:48546"
+exec_args = [
+    "--datadir", "./data2",
+    "--networkid", "1337",
+    "--http",
+    "--http.port", "48546",
+    "--http.addr", "0.0.0.0",
+    "--http.api", "eth,net,web3,admin,personal,miner,txpool,debug",
+    "--mine",
+    "--miner.etherbase", "0x123463a4b065722e99115d6c222f267d9cabb524"
+]
+
+[fuzzer]
+corpus_dir = "./corpus"
+output_dir = "./results"
+timeout_ms = 5000
+log_dir = "./logs"
+
+callgraph_report_path = "instrumented_target_data/callgraph_report.json"
+
+[differential_config]
+function_weight = 0.7
+block_weight = 0.3
+
+[differential_config.oracle]
+skip_error_responses = true
+normalize_addresses = true
+ignore_gas_differences = true

@@ -1,0 +1,47 @@
+# Fuzzing Context for go-ethereum PR #30981
+# internal/ethapi: update default simulation timestamp increment to 12
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-30981/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior in eth_simulate endpoint related to timestamp increment changes between patched and unpatched versions'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/30981
+  patch_description: 'Updates the default timestamp increment for eth_simulate from previous value to 12 seconds to align with Ethereum execution-apis specification (commit 3324ce9)'
+  affected_files:
+    - internal/ethapi/simulate.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '30981'
+  issue_title: 'internal/ethapi: update default simulation timestamp increment to 12'
+  issue_description: 'Updates the timestampIncrement constant from its previous value to 12 seconds to match the Ethereum execution-apis specification. This affects the default timestamp progression when using eth_simulate without explicitly specifying timestamp increments.'
+  vulnerability_type: Specification Compliance / Constant Value Change
+  severity: Low
+  cve_id: null
+
+expected_behavior_changes:
+  - Default timestamp increment in eth_simulate is now 12 seconds (previously different)
+  - Simulated blocks without explicit timestamp overrides will advance by 12 seconds
+  - Affects timestamp calculations when filling gaps in block sequences
+  - Affects default timestamp assignment when BlockOverrides.Time is nil
+  - Should maintain consistent timestamp progression in simulation chains
+  - Before version used a different default timestamp increment value
+  - After version uses 12 seconds to align with execution-apis specification
+  - The sanitizeChain function uses this constant to set timestamps for simulated blocks
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Call eth_simulate with multiple blocks without explicit timestamp overrides
+# 2. Test scenarios with gaps in block numbers that need to be filled with empty blocks
+# 3. Verify timestamp progression differences between before/after versions
+# 4. Test edge cases: single block, multiple blocks, blocks with/without explicit timestamps
+# 5. Check how the timestamp increment affects block validation and execution
+# 6. Focus on the sanitizeChain function which uses the timestampIncrement constant
+# 7. Note: This is a constant-only change - the code logic is identical, only the value differs

@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #29238
+# eth/tracers: fix concurrency issue for JS-tracing a block
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-29238/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior related to eth/tracers: fix concurrency issue for JS-tracing a block between patched and unpatched versions'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29238
+  patch_description: 'Fixes #29114 - Fixes concurrency issue where concurrent JS tracer executions could lead to race conditions and crashes'
+  affected_files:
+    - eth/tracers/api.go
+  commit_hash_before: 6c76b813df6d53b86fac17471e9a31afd20c481e
+  commit_hash_after: b1d932ab2b5b06ed1f98282ff086a206b9924ca5
+
+issue_info:
+  issue_id: '29238'
+  issue_title: 'eth/tracers: fix concurrency issue for JS-tracing a block'
+  issue_description: 'Fixes #29114 - Race condition when multiple goroutines execute JavaScript tracers concurrently'
+  vulnerability_type: Race Condition/Concurrency Issue
+  severity: High
+  cve_id: null
+
+expected_behavior_changes:
+  - Should handle tracing operations correctly
+  - Should be thread-safe under concurrent access
+  - Should properly synchronize access to JavaScript tracer state
+  - Should not crash or hang under concurrent debug_traceBlock calls
+  - Should maintain consistent state across multiple requests
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version may crash or return corrupted data under concurrent JS tracer usage
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Send multiple concurrent debug_traceBlock requests with JavaScript tracers
+# 2. Test edge cases like empty blocks, large blocks, and complex JS tracers
+# 3. Mix different types of tracers (callTracer, prestateTracer, custom JS)
+# 4. Create high concurrency scenarios to trigger race conditions
+# 5. Validate consistency of tracer results across threads

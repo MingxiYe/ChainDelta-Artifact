@@ -1,0 +1,37 @@
+# ChainDelta Configuration with Nimbus Consensus
+# Uses nimbus instead of lighthouse to avoid consensus layer issues
+
+participants:
+  # Before-patch participant
+  - el_type: geth
+    el_image: "chaindelta/geth:before"
+    cl_type: nimbus
+    validator_count: 64
+
+  # After-patch participant  
+  - el_type: geth
+    el_image: "chaindelta/geth:after"
+    cl_type: nimbus
+    validator_count: 64
+
+# Network configuration optimized for ChainDelta
+network_params:
+  network: "kurtosis"
+  network_id: "1337"
+  preset: "minimal"
+  seconds_per_slot: 6  # Slower than before to allow proper sync
+  electra_fork_epoch: 9999871  # Disable electra fork for stability
+
+# Disable additional features for simplicity
+wait_for_finalization: false
+global_log_level: info
+snooper_enabled: false
+ethereum_metrics_exporter_enabled: false
+parallel_keystore_generation: false
+disable_peer_scoring: false
+persistent: false
+checkpoint_sync_enabled: false
+
+# ChainDelta-specific parameters
+chaindelta_params:
+  enclave_name: "chaindelta-nimbus"

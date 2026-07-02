@@ -1,0 +1,45 @@
+# Fuzzing Context for go-ethereum PR #30474
+# internal/ethapi/api: for simulated calls, set gaspool to max value if global gas cap is 0
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr30474.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to internal/ethapi/api: for simulated
+  calls, set gaspool to max value if global gas cap is 0 between patched and unpatched
+  versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/30474
+  patch_description: "closes https://github.com/ethereum/go-ethereum/issues/30467\
+    \ .  In #27720 , we introduced RPC global gas cap.  There seems to be precedent\
+    \ in the code that a gas cap of 0 means an unlimited gas cap.\r..."
+  affected_files:
+  - internal/ethapi/api.go
+  commit_hash_before: b805772cb41581bdb6536f51c6e9f1998474e324
+  commit_hash_after: 564b6161637fe7e7c28e7c10a1f1978a22861bd2
+issue_info:
+  issue_id: '30474'
+  issue_title: 'internal/ethapi/api: for simulated calls, set gaspool to max value
+    if global gas cap is 0'
+  issue_description: "closes https://github.com/ethereum/go-ethereum/issues/30467\
+    \ .  In #27720 , we introduced RPC global gas cap.  There seems to be precedent\
+    \ in the code that a gas cap of 0 means an unlimited gas cap.\r"
+  vulnerability_type: General Bug Fix
+  severity: Medium
+  cve_id: null
+expected_behavior_changes:
+- Should be thread-safe under concurrent access
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns

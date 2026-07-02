@@ -1,0 +1,47 @@
+# Fuzzing Context for go-ethereum PR #30318
+# rpc: add timeout to Client.Unsubscribe
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr30318.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to rpc: add timeout to Client.Unsubscribe
+  between patched and unpatched versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/30318
+  patch_description: "fixes #30156\r..."
+  affected_files:
+  - rpc/client_test.go
+  - rpc/subscription.go
+  - rpc/client.go
+  commit_hash_before: d0fd1331f16bf4a075338d70548492ae042ee327
+  commit_hash_after: 15fb0dcc6732f3b04f8d3b13e309afd723364ba5
+issue_info:
+  issue_id: '30318'
+  issue_title: 'rpc: add timeout to Client.Unsubscribe'
+  issue_description: "fixes #30156\r"
+  vulnerability_type: Race Condition/Concurrency Issue
+  severity: Medium
+  cve_id: null
+expected_behavior_changes:
+- Should validate array/slice bounds before access
+- Should be thread-safe under concurrent access
+- Should be thread-safe under concurrent access
+- RPC methods ['eth_subscribe'] should return consistent results
+- Should maintain API compatibility for affected RPC methods
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+affected_rpc_methods:
+- eth_subscribe
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns

@@ -1,0 +1,39 @@
+# Fuzzing Context for go-ethereum PR #29824
+# eth/tracers: clear error for non-reverting pre-homestead fail
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr29824.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to eth/tracers: clear error for non-reverting
+  pre-homestead fail between patched and unpatched versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29824
+  patch_description: 'Fixes #29812 ...'
+  affected_files:
+  - eth/tracers/native/call.go
+  - eth/tracers/internal/tracetest/testdata/call_tracer_withLog/frontier_create_outofstorage.json
+  commit_hash_before: 513276864bb223bf30a3497ba08ae3d15a696903
+  commit_hash_after: ea6c16007c30468ad92c45a13ba1d74514f2d9cf
+issue_info:
+  issue_id: '29824'
+  issue_title: 'eth/tracers: clear error for non-reverting pre-homestead fail'
+  issue_description: 'Fixes #29812 '
+  vulnerability_type: Race Condition/Concurrency Issue
+  severity: High
+  cve_id: null
+expected_behavior_changes:
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns

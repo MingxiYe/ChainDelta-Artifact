@@ -1,0 +1,248 @@
+import "./libafl.just"
+import "./fuzzing_demo.just"
+
+# --- Fuzzer General Configuration ---
+FUZZER_NAME := "chaindelta"
+FUZZER_EXECUTABLE := PROJECT_DIR / "target" / PROFILE_DIR / FUZZER_NAME
+
+# --- Go Fuzz Instrumenter Configuration ---
+GO_FUZZ_INSTRUMENTER_REPO_URL    := "git@github.com:MingxiYe/go-fuzz-instrumenter.git"
+GO_FUZZ_INSTRUMENTER_CLONE_DIR   := PROJECT_DIR / "tools" / "go-fuzz-instrumenter"
+GO_FUZZ_INSTRUMENTER_BINARY_NAME := "go-fuzz-instrumenter"
+GO_FUZZ_INSTRUMENTER_CMD         := GO_FUZZ_INSTRUMENTER_CLONE_DIR / GO_FUZZ_INSTRUMENTER_BINARY_NAME
+
+# GitHub token for the instrumenter (set this in your environment as GITHUB_TOKEN)
+# The instrumenter should pick up GITHUB_TOKEN automatically.
+
+INSTRUMENTED_OUTPUT_BASE_DIR       := PROJECT_DIR / "instrumented_target_data"
+INSTRUMENTED_TARGET_BEFORE_SRC_DIR := INSTRUMENTED_OUTPUT_BASE_DIR / "before"
+INSTRUMENTED_TARGET_AFTER_SRC_DIR  := INSTRUMENTED_OUTPUT_BASE_DIR / "after"
+CALLGRAPH_REPORT_PATH              := INSTRUMENTED_OUTPUT_BASE_DIR / "callgraph_report.json"
+
+# --- Instrumented Target Binaries (Manually Built by User) ---
+# User must ensure these paths are correct after building the instrumented source code.
+# TARGET_BINARY_NAME_XXX should be the actual executable name of the instrumented project.
+INSTRUMENTED_TARGET_BIN_DIR := PROJECT_DIR / "instrumented_target_binaries"
+TARGET_BIN_PATH_BEFORE      := INSTRUMENTED_TARGET_BIN_DIR / "binary_before"
+TARGET_BIN_PATH_AFTER       := INSTRUMENTED_TARGET_BIN_DIR / "binary_after"
+
+# --- Fuzzer Run Configuration (Using Instrumented Targets) ---
+FUZZER_RUN_CORPUS_DIR     := PROJECT_DIR / "corpus"
+FUZZER_RUN_RESULTS_DIR    := PROJECT_DIR / "results"
+FUZZER_RUN_LOG_DIR        := FUZZER_RUN_RESULTS_DIR / "logs"
+GENESIS_FILE_PATH         := FUZZER_RUN_RESULTS_DIR / "genesis.json"
+CONFIG_FILE_PATH          := FUZZER_RUN_RESULTS_DIR / "config.toml"
+TARGET_PASSWORD_FILE      := FUZZER_RUN_LOG_DIR / "password.txt"
+TARGET_PRIVATE_KEY_FILE   := FUZZER_RUN_LOG_DIR / "signer.key"
+TARGET_SIGNER_PRIVATE_KEY := "ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+TARGET_SIGNER_ADDRESS     := "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+TARGET1_DATADIR           := FUZZER_RUN_LOG_DIR / "datadir_before"
+TARGET2_DATADIR           := FUZZER_RUN_LOG_DIR / "datadir_after"
+
+
+# === MAIN TASKS ===
+
+# 1. Build the Fuzzer itself
+build_fuzzer:
+    @echo "Building fuzzer '{{FUZZER_NAME}}' with profile: {{PROFILE}}..."
+    cargo build --profile {{PROFILE}}
+
+instrument_target token="" patch_url="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # --- Determine effective values for GITHUB_TOKEN and TARGET_PATCH_URL ---
+    EFFECTIVE_TOKEN="${token:-${GITHUB_TOKEN:-}}"
+    EFFECTIVE_PATCH_URL="${patch_url:-${TARGET_PATCH_URL:-}}"
+
+    # --- Pre-flight Checks ---
+    if [ -z "${EFFECTIVE_TOKEN}" ]; then
+        printf "\n\033[1;31mError: GitHub Token is missing.\033[0m\n" >&2
+        printf "       Please set the GITHUB_TOKEN environment variable, or pass it as a 'token' argument to this task.\n" >&2
+        printf "       Example: just instrument_target token=your_gh_token patch_url=your_url\n\n" >&2
+        exit 1
+    fi
+    echo "GitHub Token: [set]"
+
+    if [ -z "${EFFECTIVE_PATCH_URL}" ]; then
+        printf "\n\033[1;31mError: Target Patch URL is missing.\033[0m\n" >&2
+        printf "       Please set the TARGET_PATCH_URL environment variable, or pass it as a 'patch_url' argument to this task.\n" >&2
+        printf "       Example: just instrument_target token=your_gh_token patch_url=your_url\n\n" >&2
+        exit 1
+    fi
+    echo "Target Patch URL to be used: ${EFFECTIVE_PATCH_URL}"
+
+    echo "Setting up go-fuzz-instrumenter..."
+    echo "  Instrumenter Git Repo: {{GO_FUZZ_INSTRUMENTER_REPO_URL}}"
+    echo "  Local Clone Directory: {{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}"
+    echo "  Expected Binary:       {{GO_FUZZ_INSTRUMENTER_CMD}}"
+
+    if [ -d "{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}" ]; then
+        echo "Instrumenter directory '{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}' already exists. Pulling latest changes..."
+        cd "{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}"
+        git pull
+    else
+        echo "Cloning instrumenter from '{{GO_FUZZ_INSTRUMENTER_REPO_URL}}' into '{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}'..."
+        git clone --depth 1 "{{GO_FUZZ_INSTRUMENTER_REPO_URL}}" "{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}"
+    fi
+
+    echo "Building go-fuzz-instrumenter in '{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}'..."
+    echo "  Outputting binary as '{{GO_FUZZ_INSTRUMENTER_BINARY_NAME}}' in that directory."
+    cd "{{GO_FUZZ_INSTRUMENTER_CLONE_DIR}}" && go build -o "{{GO_FUZZ_INSTRUMENTER_BINARY_NAME}}" .
+
+    echo "Running the built go-fuzz-instrumenter..."
+    echo "  Patch URL: ${EFFECTIVE_PATCH_URL}"
+    echo "  Output to: {{INSTRUMENTED_OUTPUT_BASE_DIR}}"
+    echo "  Callgraph Report: {{CALLGRAPH_REPORT_PATH}}"
+
+    mkdir -p "{{INSTRUMENTED_OUTPUT_BASE_DIR}}"
+
+    TOKEN_FLAG=""
+    if [ -n "${EFFECTIVE_TOKEN}" ]; then
+        TOKEN_FLAG="-github-token ${EFFECTIVE_TOKEN}"
+    fi
+
+    "{{GO_FUZZ_INSTRUMENTER_CMD}}" \
+        ${TOKEN_FLAG} \
+        -patchURL "${EFFECTIVE_PATCH_URL}" \
+        -o "{{INSTRUMENTED_OUTPUT_BASE_DIR}}" \
+        -callgraph \
+        -callgraphReport "{{CALLGRAPH_REPORT_PATH}}" \
+        -printTraces \
+        -generate-coverage-mapping \
+        -enable-path-tracking \
+        -coverage-mapping-output "{{INSTRUMENTED_OUTPUT_BASE_DIR}}"
+
+# 3. Prepare Directories for the Fuzzer Run
+prepare_fuzzer_run_environment:
+    @echo "Preparing directories for fuzzing..."
+    # Clean up old data directories to ensure a fresh start
+    rm -rf "{{TARGET1_DATADIR}}"
+    rm -rf "{{TARGET2_DATADIR}}"
+    mkdir -p "{{FUZZER_RUN_CORPUS_DIR}}"
+    mkdir -p "{{FUZZER_RUN_RESULTS_DIR}}"
+    mkdir -p "{{FUZZER_RUN_LOG_DIR}}"
+    mkdir -p "{{TARGET1_DATADIR}}"
+    mkdir -p "{{TARGET2_DATADIR}}"
+
+# 4. Guide User to Manually Build Instrumented Targets
+setup_template: prepare_fuzzer_run_environment
+    @echo "Creating template files..."
+    @touch {{CONFIG_FILE_PATH}}
+    @echo "Created 'config.toml'. Please edit it with your target configurations."
+    @cat templates/config.toml.template > {{CONFIG_FILE_PATH}}
+    @touch {{GENESIS_FILE_PATH}}
+    @echo "Created 'genesis.json'. Please review it."
+    @cat templates/genesis.json.template > {{GENESIS_FILE_PATH}}
+
+build_instrumented_targets: setup_template instrument_target
+    mkdir -p "{{INSTRUMENTED_TARGET_BIN_DIR}}"
+    @echo ""
+    @echo "----------------------------------------------------------------------------------"
+    @echo "ACTION REQUIRED: Manually Build Instrumented Target Projects"
+    @echo "----------------------------------------------------------------------------------"
+    @echo "The 'go-fuzz-instrumenter' has prepared two versions of the target project's source code."
+    @echo "You now need to build these instrumented versions using their native build systems."
+    @echo ""
+    @echo "1. Build the 'BEFORE patch' version:"
+    @echo "   - Instrumented Source: {{INSTRUMENTED_TARGET_BEFORE_SRC_DIR}}"
+    @echo "   - Navigate to that directory and use the project's build commands (e.g., 'go build .', 'make')."
+    @echo "   - After building, copy or move the main executable to:"
+    @echo "     {{TARGET_BIN_PATH_BEFORE}}"
+    @echo "   - Ensure 'TARGET_BINARY_NAME_BEFORE' in this Justfile matches the actual binary name."
+    @echo ""
+    @echo "2. Build the 'AFTER patch' version:"
+    @echo "   - Instrumented Source: {{INSTRUMENTED_TARGET_AFTER_SRC_DIR}}"
+    @echo "   - Build it similarly."
+    @echo "   - Copy or move its main executable to:"
+    @echo "     {{TARGET_BIN_PATH_AFTER}}"
+    @echo "   - Ensure 'TARGET_BINARY_NAME_AFTER' in this Justfile matches the actual binary name."
+    @echo ""
+    @echo "3. Edit 'config.toml' and 'genesis.json'."
+    @echo "   - Update 'exec_path' for each target to point to your instrumented binaries"
+    @echo "   - Verify that 'genesis.json' is correct for your targets"
+    @echo "   - Ensure the 'datadir' paths in 'config.toml' are correct and accessible"
+    @echo ""
+    @echo "Once both binaries are built and correctly placed, you can proceed with 'just run_fuzzer'."
+    @echo "----------------------------------------------------------------------------------"
+    @echo ""
+
+init_instrumented_nodes: prepare_fuzzer_run_environment
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo "Setting up signer and genesis for instrumented nodes..."
+
+    # 1. Create a password file
+    echo "fuzzer_password" > "{{TARGET_PASSWORD_FILE}}"
+
+    # 2. Create a file with the private key to import
+    echo "{{TARGET_SIGNER_PRIVATE_KEY}}" > "{{TARGET_PRIVATE_KEY_FILE}}"
+
+    # 3. Import the private key into datadir1. This creates the keystore for our known signer address.
+    echo "Importing signer account into {{TARGET1_DATADIR}}..."
+    "{{TARGET_BIN_PATH_BEFORE}}" --datadir "{{TARGET1_DATADIR}}" account import --password "{{TARGET_PASSWORD_FILE}}" "{{TARGET_PRIVATE_KEY_FILE}}"
+
+    # 4. Initialize both nodes with the new genesis file
+    echo "Initializing instrumented Geth nodes..."
+    echo "  Node 1 (Before) in {{TARGET1_DATADIR}}"
+    "{{TARGET_BIN_PATH_BEFORE}}" --datadir "{{TARGET1_DATADIR}}" init "{{GENESIS_FILE_PATH}}"
+    echo "  Node 2 (After) in {{TARGET2_DATADIR}}"
+    "{{TARGET_BIN_PATH_AFTER}}" --datadir "{{TARGET2_DATADIR}}" init "{{GENESIS_FILE_PATH}}"
+
+# 5. Run the Fuzzer with Instrumented Targets
+run_fuzzer no_init="false": build_fuzzer
+    #!/usr/bin/env bash
+    set -euxo pipefail
+
+    # --- Conditionally Initialize Nodes ---
+    if [ "{{no_init}}" = "false" ]; then
+        echo "Running legacy node initialization..."
+        just init_instrumented_nodes
+    else
+        echo "Skipping legacy node initialization (for --dev mode)..."
+        just prepare_fuzzer_run_environment
+    fi
+    
+    echo "Starting fuzzer run for '{{FUZZER_NAME}}'..."
+
+    # Pre-run checks
+    if [ ! -f "{{FUZZER_EXECUTABLE}}" ]; then
+        echo "Error: Fuzzer executable not found at {{FUZZER_EXECUTABLE}}"
+        echo "Please run 'just build_fuzzer' first."
+        exit 1
+    fi
+    if [ ! -f "{{TARGET_BIN_PATH_BEFORE}}" ]; then
+        echo "Error: 'Before' target binary not found at {{TARGET_BIN_PATH_BEFORE}}"
+        echo "Please run 'just build_instrumented_targets' and follow the manual build steps."
+        exit 1
+    fi
+    if [ ! -f "{{TARGET_BIN_PATH_AFTER}}" ]; then
+        echo "Error: 'After' target binary not found at {{TARGET_BIN_PATH_AFTER}}"
+        echo "Please run 'just build_instrumented_targets' and follow the manual build steps."
+        exit 1
+    fi
+
+    echo "  Fuzzer Executable: {{FUZZER_EXECUTABLE}}"
+    echo "  Corpus:            {{FUZZER_RUN_CORPUS_DIR}}"
+    echo "  Results:           {{FUZZER_RUN_RESULTS_DIR}}"
+
+    echo "Starting ChainDelta fuzzer with configuration from config.toml..."
+    {{FUZZER_EXECUTABLE}} --config-path {{CONFIG_FILE_PATH}}
+
+# --- Utility & Clean Tasks ---
+clean_fuzzer_build:
+    @echo "Cleaning fuzzer build artifacts ('target' directory)..."
+    cargo clean
+
+clean_instrumentation_data:
+    @echo "Cleaning all instrumentation output (source and binaries)..."
+    rm -rf "{{INSTRUMENTED_OUTPUT_BASE_DIR}}"
+    rm -rf "{{INSTRUMENTED_TARGET_BIN_DIR}}"
+
+clean_fuzzer_run_data:
+    @echo "Cleaning fuzzer run results, logs, and corpus..."
+    rm -rf "{{FUZZER_RUN_RESULTS_DIR}}"
+
+clean_all: clean_fuzzer_build clean_instrumentation_data clean_fuzzer_run_data
+    @echo "Project fully cleaned."

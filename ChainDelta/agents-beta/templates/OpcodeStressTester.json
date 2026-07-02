@@ -1,0 +1,205 @@
+{
+  "contractName": "OpcodeStressTester",
+  "description": "Contract that exercises all EVM opcodes through a single entrypoint for differential testing",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "anonymous": false,
+      "inputs": [],
+      "name": "TestLog0",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "a",
+          "type": "uint256"
+        }
+      ],
+      "name": "TestLog1",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "a",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "b",
+          "type": "uint256"
+        }
+      ],
+      "name": "TestLog2",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "a",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "b",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "c",
+          "type": "uint256"
+        }
+      ],
+      "name": "TestLog3",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "a",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "b",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "c",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "d",
+          "type": "uint256"
+        }
+      ],
+      "name": "TestLog4",
+      "type": "event"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "fallback"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "seed",
+          "type": "uint256"
+        }
+      ],
+      "name": "executeAllOpcodes",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "result",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getState",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "storageBytes",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "storageMap",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "storageVar1",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "receive"
+    }
+  ],
+  "bytecode": "0x608060405234801561001057600080fd5b50600380546001600160a01b031916331790556105e4806100326000396000f3fe6080604052600436106100595760003560e01c80631865c57d146100625780634534c40e1461008d5780634628894d146100a25780635e666e4a146100b75780636bedff93146100d75780638da5cb5b146100ea57610060565b3661006057005b005b34801561006e57600080fd5b5061007761010c565b60405161008491906104e9565b60405180910390f35b34801561009957600080fd5b50610077610112565b3480156100ae57600080fd5b50610077610118565b3480156100c357600080fd5b506100776100d236600461043e565b61011e565b6100776100e536600461043e565b610130565b3480156100f657600080fd5b506100ff61042a565b60405161008491906104d5565b60005490565b60005481565b60025481565b60016020526000908152604090205481565b6000600760036032840160020204068180600b600584089250600d600384096002900a9250821991508183101561016f578161016b8161055d565b9250505b81831115610185578161018181610546565b9250505b8183141561019257600091505b8261019c57600191505b6002600160ff1b03600186901b1692506101b7600384610439565b92508483836040516020016101ce939291906104bf565b60408051601f1981840301815291905280516020909101206002819055439350429250905082156102085761020460018461052f565b4090505b600085815585815260016020526040908190209390935591518481528492839250906042815350369150389250602060006080396040517fd3ecde4882d476602ed9af005269b6301b45a7420519ca4d22eb26e8df3b371790600090a160405185907fd6d1a517c37a07ae92bb77742e0ece3810e638ac23a9d1bba1cc01ee5fd07d1690600090a2604051839086907fecf5341f93bcec27bed7412a7fcd0a6fb33510dc0615634dbf38fbba4fe4f8be90600090a38183867fe21c7a6b7f6c0bdbe8ebe74325e9ea2902c8f0200a9dbf2e7d8b0095ee30489c60405160405180910390a460408051600481526024810182526020810180516001600160e01b0316631865c57d60e01b179052905160009130916103259190610456565b600060405180830381855afa9150503d8060008114610360576040519150601f19603f3d011682016040523d82523d6000602084013e610365565b606091505b5050905060405169600060005260086018f38152600a816000f050505a935061038f600287610578565b6103a55761039e846001610517565b93506103b3565b6103b0846002610517565b93505b8563deadbeef14156103e05760405162461bcd60e51b81526004016103d7906104f2565b60405180910390fd5b838383600054846103f25760006103f5565b60015b60405160200161040995949392919061048f565b60405160208183030381529060405280519060200120945050505050919050565b6003546001600160a01b031681565b900b90565b60006020828403121561044f578081fd5b5035919050565b60008251815b81811015610476576020818601810151858301520161045c565b818111156104845782828501525b509190910192915050565b94855260208501939093526040840191909152606083015260f81b6001600160f81b031916608082015260810190565b9283526020830191909152604082015260600190565b6001600160a01b0391909116815260200190565b90815260200190565b6020808252600b908201526a15195cdd081c995d995c9d60aa1b604082015260600190565b6000821982111561052a5761052a610598565b500190565b60008282101561054157610541610598565b500390565b60008161055557610555610598565b506000190190565b600060001982141561057157610571610598565b5060010190565b60008261059357634e487b7160e01b81526012600452602481fd5b500690565b634e487b7160e01b600052601160045260246000fdfea26469706673582212202f86b816ecc40314e65ebc5bc3d4f5b887aa0b9a890329a214d90d5b2f22ba7c64736f6c63430008000033",
+  "note": "Compiled from OpcodeStressTester_fixed.sol with optimizations enabled (200 runs)"
+}

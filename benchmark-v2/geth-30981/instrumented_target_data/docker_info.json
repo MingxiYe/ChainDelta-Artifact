@@ -1,0 +1,12 @@
+{
+  "case_name": "geth-30981",
+  "standard_images": [
+    "chaindelta/geth:before",
+    "chaindelta/geth:after"
+  ],
+  "case_tagged_images": [
+    "chaindelta/geth:before-geth-30981",
+    "chaindelta/geth:after-geth-30981"
+  ],
+  "created_timestamp": "2026-01-22T17:00:38.041610"
+}

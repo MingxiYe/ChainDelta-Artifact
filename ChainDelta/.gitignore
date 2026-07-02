@@ -1,0 +1,23 @@
+# Rust / Cargo
+# Ignore all build artifacts and compiled files
+/target/
+/instrumented_target_binaries/
+/instrumented_target_data/
+/tools/
+
+# Do NOT ignore Cargo.lock for binary projects. It ensures reproducible builds.
+# Cargo.lock
+
+# Fuzzer Generated Files
+# Ignore the results and logs from fuzzing runs
+/results/
+*.log
+/crashes/
+/tmp/
+
+# Editor & IDE specific files
+.vscode/
+.venv
+
+CLAUDE.md
+CLAUDE.local.md

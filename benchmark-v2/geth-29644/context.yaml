@@ -1,0 +1,41 @@
+# Fuzzing Context for go-ethereum PR #29644
+# eth/gasprice: add query limit for FeeHistory to defend DDOS attack
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr29644.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to eth/gasprice: add query limit for
+  FeeHistory to defend DDOS attack between patched and unpatched versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29644
+  patch_description: "Add query limit to defend DDoS attack. Max allow 100 different\
+    \ percentiles in rewardPercentiles.\r..."
+  affected_files:
+  - eth/gasprice/feehistory.go
+  commit_hash_before: 3e896c875a372b4d09dc82f986b4fb4bf7fe1041
+  commit_hash_after: e4b8058d5a5832cdebdac7da385cf6d829c0d433
+issue_info:
+  issue_id: '29644'
+  issue_title: 'eth/gasprice: add query limit for FeeHistory to defend DDOS attack'
+  issue_description: "Add query limit to defend DDoS attack. Max allow 100 different\
+    \ percentiles in rewardPercentiles.\r"
+  vulnerability_type: Denial of Service
+  severity: High
+  cve_id: null
+expected_behavior_changes:
+- Should be thread-safe under concurrent access
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns

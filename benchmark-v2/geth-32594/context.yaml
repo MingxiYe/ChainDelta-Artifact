@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #32594
+# ethclient/simulated: disable log indexing to force unindexed log search
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-32594/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in simulated client log search performance and correctness'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/32594
+  patch_description: 'Fixes #32552 - Disables log indexing in simulated backend to avoid performance bottleneck between block generation and log indexing'
+  affected_files:
+    - ethclient/simulated/backend.go
+    - eth/filters/filter.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '32594'
+  issue_title: 'ethclient/simulated: disable log indexing to force unindexed log search'
+  issue_description: 'Fixes #32552 - Performance bottleneck in simulated client when block generation outpaces log indexing, causing operations to hang'
+  vulnerability_type: Resource Exhaustion
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should enforce resource usage limits
+  - Should search logs without relying on indexing in simulated backend
+  - Should not hang when generating blocks faster than log indexer
+  - Should maintain correct log filtering results
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - After version uses unindexed search for better performance under load
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Generate blocks rapidly in simulated backend
+# 2. Perform concurrent eth_getLogs queries during block generation
+# 3. Monitor for hangs or performance degradation
+# 4. Verify log search results remain correct
+# 5. Test with high-volume log generation scenarios

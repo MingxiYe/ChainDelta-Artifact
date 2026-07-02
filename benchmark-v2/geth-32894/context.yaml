@@ -1,0 +1,45 @@
+# Fuzzing Context for go-ethereum PR #32894
+# eth/filters: uninstall subscription in filter apis on error
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-32894/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in filter subscription cleanup across all filter types (pending tx, head, logs)'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/32894
+  patch_description: 'Fixes #32893 - Extends PR #32794 fix to all filter APIs (pending tx, head, log filters) using defer for consistent cleanup'
+  affected_files:
+    - eth/filters/api.go
+    - eth/filters/filter_system.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '32894'
+  issue_title: 'eth/filters: uninstall subscription in filter apis on error'
+  issue_description: 'Fixes #32893 - Applies subscription cleanup fix from #32794 to all filter types (head, log, pending tx) for consistent resource management'
+  vulnerability_type: Resource Exhaustion
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should enforce resource usage limits
+  - Should properly terminate all filter subscriptions on error
+  - Should use defer for consistent cleanup across filter types
+  - Should not leak resources for head, log, or pending tx filters
+  - Should maintain consistent state across multiple requests
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version may leak subscription resources across all filter types
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Test eth_subscribe for "newHeads", "logs", and "newPendingTransactions"
+# 2. Trigger errors in each subscription type
+# 3. Monitor resource cleanup (memory, goroutines) for all filter types
+# 4. Test mixed concurrent subscriptions with errors
+# 5. Verify consistent cleanup behavior across all filter APIs

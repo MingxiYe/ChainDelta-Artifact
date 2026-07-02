@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #30729
+# cmd/utils: change blssync.JWTSecretFlag to DirectoryFlag
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-30729/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to JWT secret file path handling with tilde expansion between patched and unpatched versions'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/30729
+  patch_description: 'Closes #30304 - Changes blssync.JWTSecretFlag to DirectoryFlag to enable tilde (~) expansion in JWT secret file paths, matching the behavior of authrpc.jwtsecret'
+  affected_files:
+    - cmd/utils/flag.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '30729'
+  issue_title: 'cmd/utils: change blssync.JWTSecretFlag to DirectoryFlag'
+  issue_description: 'Changes the JWT secret flag type from basic flag to DirectoryFlag, allowing path arguments with tilde (~) expansion to be properly resolved'
+  vulnerability_type: Configuration/Path Handling Issue
+  severity: Low
+  cve_id: null
+
+expected_behavior_changes:
+  - Should properly expand tilde (~) in JWT secret file paths
+  - Should handle relative and absolute paths consistently
+  - Should support paths like ~/.ethereum/sepolia/geth/jwtsecret
+  - Should properly resolve home directory references in configuration
+  - Should maintain backward compatibility with non-tilde paths
+  - Before version may not properly expand tilde in blssync JWT secret paths
+  - After version should handle tilde expansion consistently with authrpc.jwtsecret
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Test path handling with tilde expansion for authentication-related configurations
+# 2. Verify that path-based configurations are handled consistently across different flag types
+# 3. Check behavior with relative paths, absolute paths, and home directory references
+# 4. Validate that the change does not affect RPC functionality (this is primarily a CLI/config change)
+# 5. Note: This patch mainly affects command-line flag handling and may have limited RPC behavioral differences

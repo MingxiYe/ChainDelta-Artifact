@@ -1,0 +1,43 @@
+# Fuzzing Context for go-ethereum PR #31246
+# eth/gasprice: fix eth_feeHistory blobGasRatio
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-31246/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in eth_feeHistory blobGasRatio calculation'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/31246
+  patch_description: 'Fixes blobGasUsedRatio calculation - divides BlobGasUsed by MaxBlobGasPerBlock instead of incorrectly using MaxBlobsPerBlock'
+  affected_files:
+    - eth/gasprice/feehistory.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '31246'
+  issue_title: 'eth/gasprice: fix eth_feeHistory blobGasRatio'
+  issue_description: 'Fixes incorrect blobGasUsedRatio calculation that resulted in large incorrect numbers due to dividing by MaxBlobsPerBlock instead of MaxBlobGasPerBlock'
+  vulnerability_type: Logic Error
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should calculate gas correctly
+  - Should divide BlobGasUsed by MaxBlobGasPerBlock (correct)
+  - Should return correct blobGasUsedRatio values (between 0 and 1)
+  - Should maintain consistent state across multiple requests
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version returns incorrect (large) blobGasUsedRatio values
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Call eth_feeHistory with blob-containing blocks
+# 2. Compare blobGasUsedRatio values between versions
+# 3. Verify ratios are within valid range (0 to 1) in after version
+# 4. Test with varying blob gas usage levels
+# 5. Validate calculations against actual block blob gas data

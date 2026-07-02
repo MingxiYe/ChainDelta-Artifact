@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Rust build artifacts
+target/
+ChainDelta/target/
+reproducer/target/
+
+# Fuzzer run outputs
+ChainDelta/results/logs/
+ChainDelta/results/solutions/
+ChainDelta/chaindelta-ethereum-package/coverage_*/
+ChainDelta/instrumented_target_data/
+ChainDelta/instrumented_target_binaries/
+solutions/
+solution_*.json
+*.log
+
+# Benchmark result archives
+unified_benchmark_*/
+unified_results_archive*/
+fuzzer_only_results_archive_*/
+hive_results_archive_*/
+agent_results_archive*/
+results_archive*/
+kurtosis_artifacts/
+kurtosis_diagnostics/
+
+# Blockchain node data
+datadir_*/
+geth/
+keystore/
+
+# Temp / editor / OS
+*.tmp
+*.temp
+.cache/
+tmp/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

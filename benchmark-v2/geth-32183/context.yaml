@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #32183
+# eth/tracers: apply block header overrides correctly
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-32183/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in block header overrides during RPC simulations'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/32183
+  patch_description: 'Fixes #32175 - Ensures blockhash opcode returns correct values during RPC simulations with BlockOverrides for future block numbers'
+  affected_files:
+    - eth/tracers/api.go
+    - core/vm/evm.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '32183'
+  issue_title: 'eth/tracers: apply block header overrides correctly'
+  issue_description: 'Fixes #32175 - Blockhash opcode returns 0x0 during RPC simulations when using BlockOverrides with future block numbers'
+  vulnerability_type: Logic Error
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should handle tracing operations correctly
+  - Should apply BlockOverrides to both vm.BlockContext and types.Header
+  - Should return correct blockhash during simulations with future block numbers
+  - Should maintain GetHashFn() consistency with header modifications
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version returns 0x0 for blockhash with BlockOverrides
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Use debug_traceCall with BlockOverrides setting future block numbers
+# 2. Test contracts that use the BLOCKHASH opcode
+# 3. Compare blockhash results between versions
+# 4. Test various BlockOverride parameters (number, timestamp, etc.)
+# 5. Verify consistency of simulation results with overrides

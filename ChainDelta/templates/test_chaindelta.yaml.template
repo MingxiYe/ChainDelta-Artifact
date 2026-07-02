@@ -1,0 +1,23 @@
+# Example Kurtosis YAML configuration for ChainDelta
+# Users have complete control over this file content
+
+# GitHub PR patch to test
+patch_url: "https://github.com/ethereum/go-ethereum/pull/28930"
+
+# Consensus configuration
+consensus_type: "poa"
+network_id: 1337
+
+# Coverage instrumentation settings
+coverage_size: 1048576  # 1MB coverage map
+
+# Network parameters for ethereum-package
+network_params:
+  network: "kurtosis"
+  preset: "minimal"
+  seconds_per_slot: 1
+  genesis_delay: 10
+
+# Logging and persistence
+global_log_level: "info"
+persistent: false

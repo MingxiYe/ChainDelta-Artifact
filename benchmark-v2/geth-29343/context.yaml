@@ -1,0 +1,46 @@
+# Fuzzing Context for go-ethereum PR #29343
+# core: add txlookup lock
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-29343/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to transaction lookup concurrency issues between patched and unpatched versions'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29343
+  patch_description: 'Fixes #29261 - adds lock protection for transaction lookup to prevent race conditions'
+  affected_files:
+    - core/blockchain.go
+    - core/rawdb/accessors_chain.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '29343'
+  issue_title: 'core: add txlookup lock'
+  issue_description: 'Fixes #29261 - race condition in transaction lookup when multiple goroutines access the same transaction data'
+  vulnerability_type: Race Condition/Concurrency Issue
+  severity: High
+  cve_id: null
+
+expected_behavior_changes:
+  - Should be thread-safe when looking up transactions concurrently
+  - Should maintain consistent transaction lookup results across multiple requests
+  - Should not crash or hang under concurrent transaction queries
+  - Should properly synchronize access to transaction index
+  - Should produce deterministic results for eth_getTransactionByHash under load
+  - Should handle concurrent eth_getBlockByNumber and eth_getTransactionByHash calls safely
+  - Before version may return inconsistent results or crash under concurrent access
+  - After version should properly lock transaction lookup operations
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Send multiple concurrent eth_getTransactionByHash requests for the same transaction
+# 2. Mix transaction queries with block import operations
+# 3. Test edge cases like looking up pending transactions
+# 4. Create high concurrency scenarios to trigger race conditions
+# 5. Validate consistency of transaction lookup results across threads

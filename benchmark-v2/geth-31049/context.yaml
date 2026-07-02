@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #31049
+# signer/core, signer/core/apitypes: fix encoding of `bytes` nested within array
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-31049/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior related to EIP-712 encoding of bytes nested within arrays'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/31049
+  patch_description: 'Fixes #30979 - Corrects encoding of bytes type when nested within arrays in EIP-712 structured data signing'
+  affected_files:
+    - signer/core/apitypes/types.go
+    - signer/core/signed_data.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '31049'
+  issue_title: 'signer/core, signer/core/apitypes: fix encoding of `bytes` nested within array'
+  issue_description: 'Fixes #30979 - Incorrect encoding of bytes type when used as array elements in EIP-712 structured data'
+  vulnerability_type: Logic Error
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should implement correct business logic
+  - Should correctly encode bytes type nested within arrays according to EIP-712 spec
+  - Should produce different signatures for data with nested bytes arrays
+  - Should maintain consistent encoding between versions for non-nested bytes
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version produces incorrect encoding for nested bytes in arrays
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Test eth_signTypedData with various array structures containing bytes
+# 2. Compare signature results for nested bytes arrays between versions
+# 3. Test edge cases like empty bytes arrays, large byte arrays, deeply nested structures
+# 4. Validate against EIP-712 specification compliance
+# 5. Test different combinations of primitive and complex types in arrays

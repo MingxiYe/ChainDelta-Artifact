@@ -1,0 +1,22 @@
+mode = "kurtosis"
+
+# Kurtosis configuration
+kurtosis_config_path = "./results/chaindelta.yaml"
+enclave_name = "chaindelta-geth-29238"
+auto_cleanup = false  # Don't cleanup the existing enclave
+
+# Path to call graph report (will be populated by existing instrumentation)
+callgraph_report_path = "./instrumented_target_data/callgraph_report.json"
+
+# Fuzzer settings
+[fuzzer]
+corpus_dir = "corpus"
+output_dir = "results"
+timeout_ms = 5000
+log_dir = "results/logs"
+
+# Differential configuration for response comparison
+[differential_config]
+function_weight = 0.7
+block_weight = 0.3
+

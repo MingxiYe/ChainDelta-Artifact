@@ -1,0 +1,55 @@
+participants:
+- cl_type: lighthouse
+  cl_image: sigp/lighthouse:v7.0.0
+  el_extra_env_vars:
+    COVERAGE_MMAP_FILE: /coverage/before.mmap
+    INSTRUMENTATION_MODE: before
+    NODE_TYPE: before
+  el_image: chaindelta/geth:before-geth-29343
+  el_extra_params: ["--gcmode=archive"]
+  el_type: geth
+  # Majority validator set (60% voting power) - usually wins forks
+  validator_count: 48
+- cl_type: lighthouse
+  cl_image: sigp/lighthouse:v7.0.0
+  el_extra_env_vars:
+    COVERAGE_MMAP_FILE: /coverage/after.mmap
+    INSTRUMENTATION_MODE: after
+    NODE_TYPE: after
+  el_image: chaindelta/geth:after-geth-29343
+  el_extra_params: ["--gcmode=archive"]
+  el_type: geth
+  # Minority validator set (40% voting power) - sometimes creates competing forks
+  validator_count: 32
+network_params:
+  electra_fork_epoch: 9999871
+  network: kurtosis
+  network_id: '1337'
+  preset: minimal
+  seconds_per_slot: 6
+  # Longer genesis delay allows network to stabilize
+  genesis_delay: 40
+  # Keep total at 80 validators (above 64 minimum, but still small enough for reorgs)
+  num_validator_keys_per_node: 80
+  # Reduce follow distance to make consensus layer more reactive
+  eth1_follow_distance: 128
+  # Lower delays increase network dynamism
+  min_validator_withdrawability_delay: 128
+  shard_committee_period: 64
+  # Reduce activation churn to slow validator changes
+  max_per_epoch_activation_churn_limit: 4
+  prefunded_accounts: '{"0x8943545177806ED17B9F23F0a21ee5948eCaa776": {"balance":
+    "1000ETH", "privateKey": "0xbcdf20249abf0ed6d944c0288fad489e33f66b3960d9e6229c1cd214ed3bbe31"},
+    "0xE25583099BA105D9ec0A67f5Ae86D90e50036425": {"balance": "1000ETH", "privateKey":
+    "0x39725efee3fb28614de3bacaffe4cc4bd8c436257e2c8bb887c4b5c4be45e76d"}, "0x614561D2d143621E126e87831AEF287678B442b8":
+    {"balance": "1000ETH", "privateKey": "0x53321db7c1e331d93a11a41d16f004d7ff63972ec8ec7c25db329728ceeb1710"}}'
+persistent: false
+snooper_enabled: false
+wait_for_finalization: false
+checkpoint_sync_enabled: false
+disable_peer_scoring: true
+ethereum_metrics_exporter_enabled: false
+global_log_level: info
+parallel_keystore_generation: false
+chaindelta_params:
+  enclave_name: chaindelta-geth-29343

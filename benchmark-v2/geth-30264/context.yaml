@@ -1,0 +1,46 @@
+# Fuzzing Context for go-ethereum PR #30264
+# eth/catalyst: ensure period zero mode leaves no pending txs in pool
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-30264/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior related to transaction pool handling and block production in catalyst/simulated beacon mode'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/30264
+  patch_description: 'Fixes #29475 - Ensures period zero mode properly handles all pending transactions and prevents deadlocks in transaction pool synchronization'
+  affected_files:
+    - eth/catalyst/simulated_beacon.go
+    - eth/catalyst/api.go
+    - miner/miner.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '30264'
+  issue_title: 'eth/catalyst: ensure period zero mode leaves no pending txs in pool'
+  issue_description: 'Fixes deadlock in runReorg and ensures all pending transactions are processed into blocks, preventing txs from being left dangling in the pool'
+  vulnerability_type: Race Condition/Concurrency Issue
+  severity: High
+  cve_id: null
+
+expected_behavior_changes:
+  - Should process transactions correctly
+  - Should handle all pending transactions without leaving any dangling in the pool
+  - Should not deadlock when synchronizing transaction pool
+  - Should be thread-safe under concurrent access
+  - Should produce blocks containing all executable transactions
+  - Should maintain consistent state across multiple requests
+  - Should handle newTxs events correctly without blocking
+  - Before version may deadlock or leave transactions unprocessed in the pool
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Submit multiple transactions that exceed a single block's capacity
+# 2. Test concurrent transaction submission and block production
+# 3. Verify all submitted transactions are eventually included in blocks
+# 4. Test edge cases with transactions that cannot pay base fees
+# 5. Monitor transaction pool state to detect dangling transactions

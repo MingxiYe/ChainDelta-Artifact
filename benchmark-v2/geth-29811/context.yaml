@@ -1,0 +1,42 @@
+# Fuzzing Context for go-ethereum PR #29811
+# eth/tracers: fix and add testcase for #29800
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr29811.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to eth/tracers: fix and add testcase
+  for #29800 between patched and unpatched versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29811
+  patch_description: "This PR adds a testcase to trigger the flaw in #29800. \r..."
+  affected_files:
+  - eth/tracers/api_test.go
+  - eth/tracers/api.go
+  commit_hash_before: be5df74ed57fdb415a8823ec6d8611ab8a336743
+  commit_hash_after: 7fd7c1f7dd9ba8d90399df2f080e4101ae37a255
+issue_info:
+  issue_id: '29811'
+  issue_title: 'eth/tracers: fix and add testcase for #29800'
+  issue_description: "This PR adds a testcase to trigger the flaw in #29800. \r"
+  vulnerability_type: Race Condition/Concurrency Issue
+  severity: High
+  cve_id: null
+expected_behavior_changes:
+- Should validate array/slice bounds before access
+- Should be thread-safe under concurrent access
+- Should be thread-safe under concurrent access
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns

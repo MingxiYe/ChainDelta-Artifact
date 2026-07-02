@@ -1,0 +1,41 @@
+# Fuzzing Context for go-ethereum PR #29703
+# eth/gasestimator: include blobs in virtual balance computation
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr29703.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to eth/gasestimator: include blobs
+  in virtual balance computation between patched and unpatched versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29703
+  patch_description: "Fix for the bug descripted on https://github.com/ethereum/go-ethereum/issues/29702\
+    \ -- I no longer see the bug.\r..."
+  affected_files:
+  - eth/gasestimator/gasestimator.go
+  commit_hash_before: e4b8058d5a5832cdebdac7da385cf6d829c0d433
+  commit_hash_after: d6e91e2e05f52271e4d5e2bd6eeddf7a8426b86d
+issue_info:
+  issue_id: '29703'
+  issue_title: 'eth/gasestimator: include blobs in virtual balance computation'
+  issue_description: "Fix for the bug descripted on https://github.com/ethereum/go-ethereum/issues/29702\
+    \ -- I no longer see the bug.\r"
+  vulnerability_type: Null Pointer Dereference
+  severity: Medium
+  cve_id: null
+expected_behavior_changes:
+- Should handle null/nil inputs gracefully without crashes
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns

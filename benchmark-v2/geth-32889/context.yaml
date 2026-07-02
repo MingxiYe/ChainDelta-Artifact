@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #32889
+# rpc: fix flaky test TestServerWebsocketReadLimit
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-32889/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in WebSocket read limit handling and error responses'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/32889
+  patch_description: 'Fixes flaky test by properly handling "connection reset by peer" error when WebSocket read limit is exceeded'
+  affected_files:
+    - rpc/websocket.go
+    - rpc/websocket_test.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '32889'
+  issue_title: 'rpc: fix flaky test TestServerWebsocketReadLimit'
+  issue_description: 'Improves WebSocket read limit handling to properly tolerate connection reset errors'
+  vulnerability_type: Logic Error
+  severity: Low
+  cve_id: null
+
+expected_behavior_changes:
+  - Should implement correct business logic
+  - Should properly handle connection reset when read limit exceeded
+  - Should return consistent error responses for oversized messages
+  - Should not crash or behave inconsistently on WebSocket limit violations
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - After version handles connection reset errors more gracefully
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Send WebSocket messages exceeding the read limit
+# 2. Compare error handling between versions
+# 3. Test with various message sizes around the limit
+# 4. Verify connection state after limit violations
+# 5. Test multiple consecutive limit violations

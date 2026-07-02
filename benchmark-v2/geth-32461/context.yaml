@@ -1,0 +1,44 @@
+# Fuzzing Context for go-ethereum PR #32461
+# internal/ethapi, miner: fix GetBlockReceipts for pending
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/geth-32461/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in GetBlockReceipts when querying pending block'
+
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/32461
+  patch_description: 'Fixes #32456 - Corrects receipt retrieval for pending block to return proper transaction receipts'
+  affected_files:
+    - internal/ethapi/api.go
+    - miner/miner.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '32461'
+  issue_title: 'internal/ethapi, miner: fix GetBlockReceipts for pending'
+  issue_description: 'Fixes #32456 - GetBlockReceipts returns incorrect or missing receipts when querying the pending block'
+  vulnerability_type: Logic Error
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should implement correct business logic
+  - Should return correct receipts for pending block queries
+  - Should handle eth_getBlockReceipts("pending") correctly
+  - Should include all pending transaction receipts
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version may return incomplete or incorrect pending receipts
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Submit transactions and immediately query pending block receipts
+# 2. Compare eth_getBlockReceipts("pending") results between versions
+# 3. Verify all pending transactions have receipts
+# 4. Test with multiple pending transactions
+# 5. Validate receipt content matches transaction execution

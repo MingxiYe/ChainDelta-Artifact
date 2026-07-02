@@ -1,0 +1,44 @@
+# Fuzzing Context for op-geth PR #543
+# eth: fix OP-Stack fee-history RPC
+#
+# Usage:
+# python3 -m agents.main \
+#   --context benchmark-v2/op-geth-543/context.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841
+
+objective: 'Find differential behavior in eth_feeHistory RPC when handling zero blobs on OP-Stack'
+
+patch_info:
+  patch_url: https://github.com/ethereum-optimism/op-geth/pull/543
+  patch_description: 'Fixes #5 - Corrects fee history calculation for OP-Stack when there are 0 blobs, preventing NaN from used blobs / max blobs division'
+  affected_files:
+    - eth/gasprice/feehistory.go
+  commit_hash_before: null
+  commit_hash_after: null
+
+issue_info:
+  issue_id: '543'
+  issue_title: 'eth: fix OP-Stack fee-history RPC'
+  issue_description: 'Fixes division by zero issue in fee history when there are 0 blobs on OP-Stack, resulting in NaN and RPC error'
+  vulnerability_type: Logic Error
+  severity: Medium
+  cve_id: null
+
+expected_behavior_changes:
+  - Should calculate gas correctly
+  - Should handle 0 blobs case without producing NaN
+  - Should return valid fee history for OP-Stack blocks with no blobs
+  - Should not return RPC errors for valid requests
+  - Should maintain consistent state across multiple requests
+  - Should not exhibit different error handling between versions
+  - Should produce deterministic results for identical inputs
+  - Before version returns NaN and errors when blob count is 0
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Call eth_feeHistory on OP-Stack nodes
+# 2. Test with blocks that have 0 blobs (typical on OP-Stack)
+# 3. Compare fee history results between versions
+# 4. Verify no NaN values appear in response
+# 5. Test various block ranges including blocks with and without blobs

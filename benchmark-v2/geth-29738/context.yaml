@@ -1,0 +1,39 @@
+# Fuzzing Context for go-ethereum PR #29738
+# internal/ethapi: recap higher args.Gas with block GasLimit in DoEstimateGas
+#
+# Usage:
+# python3 -m agents.main \
+#   --context agents/context_templates/geth_pr29738.yaml \
+#   --before-rpc http://127.0.0.1:34836 \
+#   --after-rpc http://127.0.0.1:34841 \
+#   --max-cycles 2
+
+objective: 'Find differential behavior related to internal/ethapi: recap higher args.Gas
+  with block GasLimit in DoEstimateGas between patched and unpatched versions'
+patch_info:
+  patch_url: https://github.com/ethereum/go-ethereum/pull/29738
+  patch_description: "Fix the issue (#29695)\r..."
+  affected_files:
+  - internal/ethapi/api.go
+  commit_hash_before: 68c0ec08158c2e61a40baa4489fd4377f6d1a223
+  commit_hash_after: 682ae838b2312a4ec8e5581069039b567e33c7c2
+issue_info:
+  issue_id: '29738'
+  issue_title: 'internal/ethapi: recap higher args.Gas with block GasLimit in DoEstimateGas'
+  issue_description: "Fix the issue (#29695)\r"
+  vulnerability_type: General Bug Fix
+  severity: Medium
+  cve_id: null
+expected_behavior_changes:
+- Should be thread-safe under concurrent access
+- Should maintain consistent state across multiple requests
+- Should not exhibit different error handling between versions
+- Should produce deterministic results for identical inputs
+
+# Additional context for the LLM agent
+# The agent should focus on creating test environments that:
+# 1. Target the specific vulnerability patterns identified
+# 2. Create scenarios that could trigger differential behavior
+# 3. Test edge cases and boundary conditions
+# 4. Validate the fix under various load conditions
+# 5. Ensure consistent behavior across different input patterns
